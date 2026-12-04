@@ -6,7 +6,7 @@ Make a Wrapped-style year in review from a JSON file of your stats. One command 
 - a share grid at 4:5 (1080×1350) and 16:9 (1600×900)
 - a ~20 s vertical video (1080×1920, 30 fps) with a synthesised music bed, cut on the beat
 
-Everything is drawn in code with [HyperFrames](https://hyperframes.heygen.com) and GSAP. Nothing is AI-generated, the font is Figtree (SIL OFL) and the music comes from a small Python synth with no samples. It is also a **Claude Code skill**: tell your agent "make my Wrapped" and it gathers your numbers, fills the JSON, renders and checks every number.
+Everything is drawn in code: HTML, SVG and GSAP, captured frame by frame in headless Chrome and encoded with ffmpeg. Nothing is AI-generated, the font is Figtree (SIL OFL) and the music comes from a small Python synth with no samples. It is also a **Claude Code skill**: tell your agent "make my Wrapped" and it gathers your numbers, fills the JSON, renders and checks every number.
 
 > "Wrapped-style" describes the format: story cards with a big number each. This project is not affiliated with or endorsed by Spotify, and it uses none of its logos, names or brand assets.
 
@@ -20,20 +20,19 @@ The preview shows `examples/brian-2026.json`, the original design. [Low-res MP4 
 
 ## Install
 
-You need Node 18+, ffmpeg, Python 3 with numpy, and Chrome for HyperFrames (it downloads its own).
+You need Node 22.12+, ffmpeg, and Python 3 with numpy. `npm install` brings Puppeteer and its pinned headless Chrome.
 
 ```sh
 # macOS (Homebrew); on Linux use your package manager for node and ffmpeg
 brew install node ffmpeg
 python3 -m pip install numpy
-npx --yes hyperframes@0.10.11 browser ensure   # downloads headless Chrome once
-npx --yes hyperframes@0.10.11 doctor           # optional: checks everything
 ```
 
 ### As a Claude Code skill
 
 ```sh
 git clone https://github.com/br1anng/wrapped-skill ~/.claude/skills/wrapped
+cd ~/.claude/skills/wrapped && npm install
 ```
 
 Then ask Claude Code: *"make my Wrapped"*. The agent follows [SKILL.md](SKILL.md): it collects your stats, writes `wrapped.json` in your folder, shows you the card plan, renders, and checks every number on the output.
@@ -43,6 +42,7 @@ Then ask Claude Code: *"make my Wrapped"*. The agent follows [SKILL.md](SKILL.md
 ```sh
 git clone https://github.com/br1anng/wrapped-skill
 cd wrapped-skill
+npm install
 node scripts/render.mjs examples/wrapped.json --out out
 ```
 
@@ -63,7 +63,13 @@ Output in `out/`:
 | `contact-sheet.jpg` | all cards on one image |
 | `check.md` | every number and line each card should show, to tick off against the PNGs |
 
-Options: `--only cards,share` skips the video (about 10 s instead of about 25 s on an M-series Mac). `--keep-build` keeps the HyperFrames projects in `out/.build/` so you can open them with `npx hyperframes@0.10.11 preview out/.build/video`.
+If npm skipped Puppeteer's install script (npm 11 asks before running install scripts), the first render downloads headless Chrome by itself. You can also run `npx puppeteer browsers install chrome-headless-shell`.
+
+Options:
+
+- `--only cards,share` skips the video. That takes about 7 s instead of about 20 s on an M-series Mac.
+- `--gpu software` rasterises with SwiftShader instead of the GPU. It's slower but gives the same pixels on any machine. The default, `hardware`, matches the reference renders made on a Mac.
+- `--keep-build` keeps the generated page and the raw video in `out/.build/`, for debugging.
 
 ## wrapped.json reference
 
@@ -118,9 +124,15 @@ In the video, the first number in a value counts up (`3,912`, `+1.2M`, `86.4`, `
 
 ## How it works
 
-`scripts/render.mjs` validates the JSON, works out the beat timing, and writes a HyperFrames project to `out/.build/video/`. That project contains `template/index.html`, which `template/assets/wrapped.js` fills from your data, plus your data as `wrapped.data.js`. It also synthesises the music (`scripts/synth.py`, mastered with ffmpeg) to the exact length of the video. Then it uses `hyperframes snapshot` for the stills and `hyperframes render` for the video. The music's finale lands on the last card.
+`scripts/render.mjs` validates the JSON, works out the beat timing, and writes a page to `out/.build/video/`: `template/index.html`, which `template/assets/wrapped.js` fills from your data (`wrapped.data.js`), with one paused GSAP timeline. It synthesises the music (`scripts/synth.py`, mastered with ffmpeg) to the exact length of the video, so the finale lands on the last card.
 
-The design is the "Wrapped v2" build. `examples/brian-2026.json` renders the original exactly: every card, both share images and every video frame are pixel-identical to the reference, and the audio matches byte for byte.
+`scripts/capture.mjs` opens the page in headless Chrome with Puppeteer, seeks the timeline and screenshots it. For the stills it takes a PNG at each card's settled moment. For the video it takes a JPEG every 1/30 s, using 4 browsers in parallel, and pipes the frames into ffmpeg (x264, CRF 15). ffmpeg then adds the music.
+
+The design is the "Wrapped v2" build. `examples/brian-2026.json` renders the original:
+
+- **Stills:** 12 of the 13 cards and both share images are pixel-identical to the reference (at most 1 level off in a few pixels). The intro card differs only in the antialiasing on the outline of the giant year.
+- **Video:** frames match the reference at SSIM 0.992. The leftover difference is JPEG and x264 noise.
+- **Audio:** matches byte for byte.
 
 ## License
 

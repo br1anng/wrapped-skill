@@ -1,25 +1,26 @@
 #!/usr/bin/env node
 // Render a Wrapped-style year in review from a JSON file.
-//   node scripts/render.mjs examples/wrapped.json [--out out] [--only cards,share,video] [--keep-build]
+//   node scripts/render.mjs examples/wrapped.json [--out out] [--only cards,share,video] [--gpu software|hardware] [--keep-build]
 // Writes: <out>/cards/NN.png, share-4x5.png, share-16x9.png, wrapped.mp4, contact-sheet.jpg, check.md
 import { readFileSync, writeFileSync, mkdirSync, cpSync, rmSync, readdirSync, existsSync } from "node:fs";
 import { dirname, join, resolve, basename, extname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
+import { stills, renderVideo } from "./capture.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const HF = ["--yes", "hyperframes@0.10.11"];
 const MASTER = "lowpass=f=15500:poles=2,lowpass=f=15500:poles=2,aresample=192000,volume=6.6dB,alimiter=limit=0.76:attack=1:release=60:level=false,aresample=48000";
 
 // ---------- args ----------
 const argv = process.argv.slice(2);
-const opt = { out: "out", only: "cards,share,video", keepBuild: false };
+const opt = { out: "out", only: "cards,share,video", keepBuild: false, gpu: "hardware" };
 const pos = [];
 for (let i = 0; i < argv.length; i++) {
   const a = argv[i];
   if (a === "--out") opt.out = argv[++i];
   else if (a === "--only") opt.only = argv[++i];
   else if (a === "--keep-build") opt.keepBuild = true;
+  else if (a === "--gpu") opt.gpu = argv[++i];
   else if (a === "-h" || a === "--help") { console.log(readFileSync(fileURLToPath(import.meta.url), "utf8").split("\n").slice(1, 5).join("\n")); process.exit(0); }
   else pos.push(a);
 }
@@ -114,14 +115,13 @@ function project(dir) {
   rmSync(dir, { recursive: true, force: true });
   mkdirSync(join(dir, "assets"), { recursive: true });
   cpSync(join(ROOT, "template/assets"), join(dir, "assets"), { recursive: true });
-  cpSync(join(ROOT, "template/hyperframes.json"), join(dir, "hyperframes.json"));
   if (logoSrc) cpSync(logoSrc, join(dir, "assets", logo));
   writeFileSync(join(dir, "wrapped.data.js"), "window.WRAPPED = " + JSON.stringify(W, null, 2) + ";\n");
 }
 const VID = join(BUILD, "video");
 project(VID);
 const secHtml = cards.map((c, i) =>
-  `      <section id="c${i + 1}" class="card clip" data-i="${i + 1}" data-start="${sections[i].start}" data-duration="${sections[i].dur}" data-track-index="1" style="z-index:${i + 1}"></section>`).join("\n");
+  `      <section id="c${i + 1}" class="card clip" data-i="${i + 1}" data-start="${sections[i].start}" data-duration="${sections[i].dur}" style="z-index:${i + 1}"></section>`).join("\n");
 writeFileSync(join(VID, "index.html"), readFileSync(join(ROOT, "template/index.html"), "utf8").replace("__SECTIONS__", secHtml).replaceAll("__DURATION__", String(r6(END))));
 
 console.log(`wrapped: ${cards.length} cards, ${totalBeats} beats at ${bpm} BPM = ${END.toFixed(3)} s`);
@@ -136,31 +136,24 @@ if (only.has("video")) {
 
 // cards: one still per card at its settled moment
 if (only.has("cards")) {
-  console.log("wrapped: snapshotting cards ...");
-  const snap = join(BUILD, "snap-cards");
-  rmSync(snap, { recursive: true, force: true });
-  run("npx", [...HF, "snapshot", VID, "--at", settle.join(","), "--no-end", "-o", snap], { quiet: true });
-  const frames = readdirSync(snap).filter((f) => /^frame-.*\.png$/.test(f)).sort();
-  if (frames.length !== cards.length) die(`expected ${cards.length} card stills, got ${frames.length} in ${snap}`);
+  console.log("wrapped: capturing card stills ...");
+  const pngs = await stills(VID, 1080, 1920, settle, { gpu: opt.gpu });
   rmSync(join(OUT, "cards"), { recursive: true, force: true });
   mkdirSync(join(OUT, "cards"), { recursive: true });
-  frames.forEach((f, i) => cpSync(join(snap, f), join(OUT, "cards", String(i + 1).padStart(2, "0") + ".png")));
+  pngs.forEach((b, i) => writeFileSync(join(OUT, "cards", String(i + 1).padStart(2, "0") + ".png"), b));
   const cols = Math.ceil(cards.length / 2);
   run("ffmpeg", ["-hide_banner", "-y", "-loglevel", "error", "-i", join(OUT, "cards/%02d.png"), "-vf", `scale=360:640,tile=${cols}x2:padding=12:margin=12:color=0x121212`, "-frames:v", "1", "-q:v", "2", join(OUT, "contact-sheet.jpg")]);
 }
 
 // share grid stills
 if (only.has("share") && W.share.stats.length) {
-  console.log("wrapped: snapshotting share images ...");
+  console.log("wrapped: capturing share images ...");
   for (const [k, w, h] of [["4x5", 1080, 1350], ["16x9", 1600, 900]]) {
     const dir = join(BUILD, "share-" + k);
     project(dir);
     writeFileSync(join(dir, "index.html"), readFileSync(join(ROOT, "template/share.html"), "utf8").replaceAll("__W__", w).replaceAll("__H__", h).replace("__SHARE__", k));
-    const snap = join(BUILD, "snap-" + k);
-    rmSync(snap, { recursive: true, force: true });
-    run("npx", [...HF, "snapshot", dir, "--at", "0.5", "--no-end", "-o", snap], { quiet: true });
-    const f = readdirSync(snap).find((x) => /^frame-.*\.png$/.test(x));
-    cpSync(join(snap, f), join(OUT, `share-${k}.png`));
+    const [png] = await stills(dir, w, h, [0.5], { gpu: opt.gpu });
+    writeFileSync(join(OUT, `share-${k}.png`), png);
   }
 }
 
@@ -168,8 +161,10 @@ if (only.has("share") && W.share.stats.length) {
 if (only.has("video")) {
   console.log("wrapped: rendering video (this is the slow part) ...");
   const raw = join(BUILD, "raw.mp4");
-  run("npx", [...HF, "render", VID, "-q", "high", "-o", raw, "--quiet"]);
-  run("ffmpeg", ["-hide_banner", "-loglevel", "error", "-y", "-i", raw, "-i", join(VID, "assets/music.wav"), "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "256k", "-ar", "48000", "-shortest", "-movflags", "+faststart", join(OUT, "wrapped.mp4")]);
+  const tty = process.stdout.isTTY;
+  await renderVideo(VID, 1080, 1920, END, 30, raw, { gpu: opt.gpu, onFrame: (k, n) => tty && (k % 15 === 0 || k === n) && process.stdout.write(`\r  frame ${k}/${n}`) });
+  if (tty) process.stdout.write("\n");
+  run("ffmpeg", ["-hide_banner", "-loglevel", "error", "-y", "-i", raw, "-i", join(VID, "assets/music.wav"), "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "256k", "-ar", "48000", "-t", String(r6(END)), "-movflags", "+faststart", join(OUT, "wrapped.mp4")]);
 }
 
 // check list: every number and line that should be on each card
@@ -184,6 +179,6 @@ cards.forEach((c, i) => {
 if (W.share.stats.length) lines.push(`- [ ] share-4x5.png, share-16x9.png: ${W.share.stats.map((s) => `${s.value} ${s.label}`).join(" · ")}${W.share.tag ? " · " + W.share.tag : ""}`);
 writeFileSync(join(OUT, "check.md"), lines.join("\n") + "\n");
 
-if (!opt.keepBuild) for (const d of readdirSync(BUILD)) if (d.startsWith("snap-") || d.endsWith(".wav") || d.endsWith(".mp4")) rmSync(join(BUILD, d), { recursive: true, force: true });
+if (!opt.keepBuild) for (const d of readdirSync(BUILD)) if (d.endsWith(".wav") || d.endsWith(".mp4")) rmSync(join(BUILD, d), { recursive: true, force: true });
 console.log(`wrapped: done in ${((Date.now() - t0) / 1000).toFixed(0)} s -> ${OUT}`);
 console.log(`wrapped: card stills taken at ${settle.join(", ")} s`);

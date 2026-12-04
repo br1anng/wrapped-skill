@@ -1,6 +1,8 @@
 /* Wrapped-style story video: builds every card from window.WRAPPED (written by scripts/render.mjs).
    Layouts, graphics and motion are the v2 design. Change the data, not this file, unless you are restyling. */
 (function () {
+  // 2D transforms only: keeps every frame rasterised the same way (no GPU layer per moving element).
+  gsap.config({ force3D: false });
   const W = window.WRAPPED;
   const $ = (s) => document.querySelector(s);
   const $$ = (s) => Array.from(document.querySelectorAll(s));

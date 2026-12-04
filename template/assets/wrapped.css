@@ -12,6 +12,7 @@
   --off: #f2f0ea;
 }
 * { margin: 0; padding: 0; box-sizing: border-box; }
+html, body, * { text-rendering: geometricPrecision; }
 .card { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: hidden; font-family: "Figtree", sans-serif; }
 .cv { position: absolute; inset: 0; overflow: hidden; }
 .bg { position: absolute; inset: 0; }
