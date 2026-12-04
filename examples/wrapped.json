@@ -1,0 +1,38 @@
+{
+  "name": "Robin",
+  "year": 2026,
+  "tagline": "made three apps and one very loud podcast",
+  "role": "Indie Maker",
+  "url": "EXAMPLE.COM/WRAPPED",
+  "cards": [
+    { "type": "intro" },
+    { "type": "big-stat", "style": "dots", "label": "This year you spent", "value": "2,184", "unit": "hours building", "note": "on 214 of 260 workdays", "dots": { "on": 214, "total": 260 } },
+    { "type": "big-stat", "style": "flower", "label": "Coffee", "value": "1,096", "unit": "cups brewed", "badge": { "value": "3.0", "label": "a day, on average" } },
+    { "type": "multi-stat", "label": "Code shipped", "rows": [
+      { "value": "2,418", "unit": "commits" },
+      { "value": "+384K", "unit": "lines" },
+      { "value": "612", "unit": "PRs merged" }
+    ] },
+    { "type": "big-stat", "style": "rings", "label": "Output", "value": "148", "unit": "episodes posted", "sub": { "value": "9", "label": "apps in\nthe store" }, "pips": 9 },
+    { "type": "clock", "label": "Your clock", "sublabel": "Peak hour", "value": "3 PM", "day": "Wed", "note": "Favourite day: Wednesday" },
+    { "type": "night", "label": "Night shift", "sublabel": "Latest commit", "value": "3:12 AM", "ratio": { "on": 1, "total": 12 }, "note": "1 in 12 commits after midnight" },
+    { "type": "streak-grid", "label": "Streak", "value": "87", "unit": "days in a row" },
+    { "type": "calendar-day", "label": "Busiest day", "month": "MAR", "day": "14", "value": "96", "unit": "commits", "note": "in one day" },
+    { "type": "percent-ring", "label": "Weekends", "percent": 22, "note": "of your code shipped\non Sat/Sun" },
+    { "type": "statement", "lines": ["You shipped", "every single", "Friday."], "colors": { "bg": "lemon" } },
+    { "type": "top-list", "title": "My Top Builds", "items": [
+      { "name": "Pocket Garden", "icon": "leaf" },
+      { "name": "Tiny Ledger", "icon": "chart" },
+      { "name": "Loop Radio", "icon": "music" },
+      { "name": "Night Notes", "icon": "book" },
+      { "name": "Pixel Pal", "icon": "heart" }
+    ] },
+    { "type": "genre", "label": "Your top genre", "lines": ["Cozy", "productivity"] },
+    { "type": "share-grid", "stats": [
+      { "value": "2,184", "label": "hours" },
+      { "value": "2,418", "label": "commits" },
+      { "value": "87-day", "label": "streak" },
+      { "value": "3 PM", "label": "peak" }
+    ] }
+  ]
+}

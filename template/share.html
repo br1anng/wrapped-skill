@@ -1,0 +1,23 @@
+<!doctype html><html lang="en"><head><meta charset="UTF-8" /><meta name="viewport" content="width=__W__, height=__H__" />
+<link rel="stylesheet" href="assets/wrapped.css" />
+<style>
+html, body { margin: 0; width: __W__px; height: __H__px; overflow: hidden; background: #121212; }
+#root { position: relative; width: __W__px; height: __H__px; background: #121212; overflow: hidden; font-family: "Figtree"; color: #fff; }
+.title { font: 900 104px/.9 "Figtree"; letter-spacing: -0.035em; }
+.tag { display: inline-block; background: var(--lemon); color: var(--black); font: 900 44px/1 "Figtree"; padding: 18px 32px; border-radius: 999px; transform: rotate(-3deg); }
+.logo { border-radius: 28px; display: block; }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.stat { border-radius: 34px; padding: 30px 32px 28px; display: flex; flex-direction: column; justify-content: flex-end; color: var(--black); position: relative; overflow: hidden; }
+.stat .v { font: 900 110px/.9 "Figtree"; letter-spacing: -0.045em; white-space: nowrap; position: relative; }
+.stat .k { font: 800 44px/1 "Figtree"; margin-top: 12px; position: relative; }
+.stat svg { position: absolute; right: -40px; top: -40px; width: 200px; height: 200px; }
+#s1 { background: var(--red); } #s2 { background: var(--lemon); } #s3 { background: var(--pink); } #s4 { background: var(--green); }
+.fwm { position: absolute; display: flex; align-items: center; gap: 14px; font: 800 40px/1 "Figtree"; color: var(--lemon); }
+.fwm .mark { width: 60px; height: 60px; background: var(--lemon); } .fwm .mark svg { width: 36px; height: 36px; fill: var(--black); }
+.url { position: absolute; font: 800 38px/1 "Figtree"; color: var(--lemon); }
+</style></head><body>
+<div id="root" data-composition-id="share" data-start="0" data-duration="1" data-width="__W__" data-height="__H__" data-no-timeline></div>
+<script src="wrapped.data.js"></script>
+<script>window.SHARE = "__SHARE__";</script>
+<script src="assets/share.js"></script>
+</body></html>

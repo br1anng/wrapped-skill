@@ -1,0 +1,40 @@
+/* Wrapped-style story cards: flat loud colours, op-art, story chrome. One face: Figtree (OFL). */
+@font-face { font-family: "Figtree"; src: url("fonts/Figtree.ttf") format("truetype"); font-weight: 300 900; font-style: normal; }
+:root {
+  --red: #ff4632;
+  --lemon: #f4ff46;
+  --pink: #f573c8;
+  --green: #19e068;
+  --violet: #6a00c4;
+  --sky: #a8e6ee;
+  --orange: #ff8a1f;
+  --black: #121212;
+  --off: #f2f0ea;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+.card { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: hidden; font-family: "Figtree", sans-serif; }
+.cv { position: absolute; inset: 0; overflow: hidden; }
+.bg { position: absolute; inset: 0; }
+.full { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+.safe { position: absolute; left: 80px; top: 285px; width: 920px; height: 955px; display: flex; flex-direction: column; align-items: flex-start; }
+.safe.c { align-items: center; text-align: center; }
+.t9 { font-weight: 900; letter-spacing: -0.035em; line-height: .9; }
+.t8 { font-weight: 800; letter-spacing: -0.02em; line-height: 1.05; }
+.t7 { font-weight: 700; letter-spacing: -0.01em; line-height: 1.15; }
+
+/* story chrome */
+.chrome { position: absolute; inset: 0; pointer-events: none; z-index: 20; color: var(--fg, #fff); }
+.bars { position: absolute; left: 24px; right: 24px; top: 26px; height: 7px; display: flex; gap: 7px; }
+.bars i { flex: 1; height: 7px; border-radius: 4px; background: var(--barbg, rgba(255,255,255,.38)); position: relative; overflow: hidden; display: block; }
+.bars i b { position: absolute; inset: 0; background: var(--fg, #fff); border-radius: 4px; display: block; transform-origin: 0 50%; }
+.wm { position: absolute; left: 28px; top: 62px; display: flex; align-items: center; gap: 14px; font: 800 34px/1 "Figtree"; letter-spacing: -0.02em; }
+.mark { width: 48px; height: 48px; border-radius: 50%; background: var(--fg, #fff); display: flex; align-items: center; justify-content: center; flex: none; }
+.mark svg { width: 30px; height: 30px; fill: var(--fgi, #121212); }
+.icons { position: absolute; right: 24px; top: 58px; display: flex; gap: 14px; }
+.icons span { width: 58px; height: 58px; border-radius: 50%; background: rgba(18,18,18,.32); display: flex; align-items: center; justify-content: center; }
+.icons svg { width: 26px; height: 26px; fill: #fff; stroke: #fff; }
+.foot { position: absolute; left: 0; right: 0; bottom: 60px; height: 72px; z-index: 20; color: var(--ff, var(--lemon)); }
+.foot .wm { top: 12px; left: 56px; font-size: 40px; }
+.foot .wm .mark { width: 60px; height: 60px; background: var(--ff, var(--lemon)); }
+.foot .wm .mark svg { width: 36px; height: 36px; fill: var(--ffi, var(--black)); }
+.foot .url { position: absolute; right: 56px; top: 22px; font: 800 38px/1 "Figtree"; letter-spacing: .01em; }

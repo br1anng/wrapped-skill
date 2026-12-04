@@ -1,0 +1,39 @@
+{
+  "name": "Brian",
+  "year": 2026,
+  "brand": "Brian's Wrapped",
+  "title": "Brian's 2026 Wrapped",
+  "tagline": "builds Gavana, and the engine that sells it",
+  "role": "Growth Engineer",
+  "url": "GAVANA.AI/WRAPPED",
+  "logo": "brian-2026/gavana-logo.png",
+  "cards": [
+    { "type": "intro" },
+    { "type": "big-stat", "style": "dots", "label": "This year you spent", "value": "3,912", "unit": "hours with agents", "note": "on 231 of 248 days", "dots": { "on": 231, "total": 248 } },
+    { "type": "big-stat", "style": "flower", "label": "Tokens", "value": "86.4", "unit": "billion tokens", "badge": { "value": "812M", "label": "written by agents" } },
+    { "type": "multi-stat", "label": "Code shipped", "rows": [
+      { "value": "3,970", "unit": "commits" },
+      { "value": "+1.2M", "unit": "lines" },
+      { "value": "1,146", "unit": "PRs merged" }
+    ] },
+    { "type": "big-stat", "style": "rings", "label": "Output", "value": "1,284", "unit": "videos rendered", "sub": { "value": "23", "label": "agents running\nat once" }, "pips": 23 },
+    { "type": "clock", "label": "Your clock", "sublabel": "Peak hour", "value": "10 AM", "day": "Fri", "note": "Favourite day: Friday" },
+    { "type": "night", "label": "Night shift", "sublabel": "Latest commit", "value": "4:46 AM", "ratio": { "on": 1, "total": 15 }, "note": "1 in 15 commits after midnight" },
+    { "type": "streak-grid", "label": "Streak", "value": "125", "unit": "days in a row", "cells": 125 },
+    { "type": "calendar-day", "label": "Busiest day", "month": "NOV", "day": "9", "value": "112", "unit": "commits", "note": "in one day" },
+    { "type": "percent-ring", "label": "Weekends", "percent": 16, "note": "of your code shipped\non Sat/Sun" },
+    { "type": "top-list", "title": "My Top Builds", "items": [
+      { "name": "Gavana MCP", "icon": "plug" },
+      { "name": "Gavana CLI", "icon": "terminal" },
+      { "name": "the reel engine", "icon": "play" },
+      { "name": "Pipeline Studio", "icon": "nodes" }
+    ] },
+    { "type": "genre", "label": "Your top genre", "lines": ["Code-made", "memes"] },
+    { "type": "share-grid", "stats": [
+      { "value": "86.4B", "label": "tokens" },
+      { "value": "3,970", "label": "commits" },
+      { "value": "125-day", "label": "streak" },
+      { "value": "10 AM", "label": "peak" }
+    ] }
+  ]
+}

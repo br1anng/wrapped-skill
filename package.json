@@ -1,0 +1,13 @@
+{
+  "name": "wrapped-skill",
+  "version": "1.0.0",
+  "description": "Make a Wrapped-style year-in-review: story cards + video from a JSON of your stats. A Claude Code skill.",
+  "type": "module",
+  "license": "MIT",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "render": "node scripts/render.mjs",
+    "example": "node scripts/render.mjs examples/wrapped.json --out out",
+    "reference": "node scripts/render.mjs examples/brian-2026.json --out out-reference"
+  }
+}

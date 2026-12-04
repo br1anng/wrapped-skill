@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <link rel="stylesheet" href="assets/wrapped.css" />
+    <style>
+      html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: #121212; }
+      #root { position: relative; width: 1080px; height: 1920px; background: #121212; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="__DURATION__" data-width="1080" data-height="1920">
+      <svg width="0" height="0" style="position:absolute">
+        <defs>
+          <symbol id="spark" viewBox="0 0 100 100"><path d="M50 0 C54 34 66 46 100 50 C66 54 54 66 50 100 C46 66 34 54 0 50 C34 46 46 34 50 0Z" /></symbol>
+        </defs>
+      </svg>
+__SECTIONS__
+      <audio id="music" class="clip" src="assets/music.wav" data-start="0" data-duration="__DURATION__" data-track-index="5" data-volume="1"></audio>
+    </div>
+    <script src="wrapped.data.js"></script>
+    <script src="assets/wrapped.js"></script>
+  </body>
+</html>
